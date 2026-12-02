@@ -43,6 +43,9 @@
           "415": {
             "description": "Unsupported media type"
           },
+          "503": {
+            "description": "Recognition provider unavailable"
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -52,9 +55,6 @@
                 }
               }
             }
-          },
-          "503": {
-            "description": "Recognition provider unavailable"
           }
         }
       }
@@ -92,7 +92,7 @@
             "required": false,
             "schema": {
               "type": "number",
-              "default": 20,
+              "default": 20.0,
               "title": "Temperature"
             }
           },
@@ -102,7 +102,7 @@
             "required": false,
             "schema": {
               "type": "number",
-              "default": 50,
+              "default": 50.0,
               "title": "Humidity"
             }
           },
@@ -185,6 +185,9 @@
           "415": {
             "description": "Unsupported media type"
           },
+          "503": {
+            "description": "Recognition provider unavailable"
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -194,9 +197,6 @@
                 }
               }
             }
-          },
-          "503": {
-            "description": "Recognition provider unavailable"
           }
         }
       }
@@ -267,6 +267,51 @@
             "content": {
               "application/json": {
                 "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/foodkeeper/storage-tips": {
+      "get": {
+        "tags": [
+          "FoodKeeper"
+        ],
+        "summary": "Get Food Storage Tips",
+        "description": "Return up to two recent, cited storage-quality tips for an exact food alias.",
+        "operationId": "get_food_storage_tips_foodkeeper_storage_tips_get",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageTipsResponse"
+                }
               }
             }
           },
@@ -404,8 +449,8 @@
           },
           "confidence": {
             "type": "number",
-            "maximum": 1,
-            "minimum": 0,
+            "maximum": 1.0,
+            "minimum": 0.0,
             "title": "Confidence",
             "description": "Detection confidence score"
           },
@@ -580,11 +625,11 @@
           },
           "confidence": {
             "type": "number",
-            "maximum": 1,
-            "minimum": 0,
+            "maximum": 1.0,
+            "minimum": 0.0,
             "title": "Confidence",
             "description": "Overall detection confidence score",
-            "default": 0
+            "default": 0.0
           },
           "needs_review": {
             "type": "boolean",
@@ -678,6 +723,112 @@
         ],
         "title": "ScanResponse",
         "description": "Canonical versioned response for all scan modes (food, receipt, tag, multi)."
+      },
+      "StorageTip": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Id"
+          },
+          "advice_type": {
+            "type": "string",
+            "const": "storage_quality",
+            "title": "Advice Type",
+            "default": "storage_quality"
+          },
+          "storage_zone": {
+            "type": "string",
+            "enum": [
+              "pantry",
+              "fridge",
+              "freezer"
+            ],
+            "title": "Storage Zone"
+          },
+          "tip": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Tip"
+          },
+          "caveat": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 240
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caveat"
+          },
+          "source_name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Source Name"
+          },
+          "source_url": {
+            "type": "string",
+            "maxLength": 2083,
+            "minLength": 1,
+            "format": "uri",
+            "title": "Source Url"
+          },
+          "last_reviewed": {
+            "type": "string",
+            "format": "date",
+            "title": "Last Reviewed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "storage_zone",
+          "tip",
+          "source_name",
+          "source_url",
+          "last_reviewed"
+        ],
+        "title": "StorageTip"
+      },
+      "StorageTipsResponse": {
+        "properties": {
+          "catalogue_version": {
+            "type": "string",
+            "title": "Catalogue Version"
+          },
+          "matched_food": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matched Food"
+          },
+          "tips": {
+            "items": {
+              "$ref": "#/components/schemas/StorageTip"
+            },
+            "type": "array",
+            "maxItems": 2,
+            "title": "Tips"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "catalogue_version",
+          "matched_food",
+          "tips"
+        ],
+        "title": "StorageTipsResponse"
       },
       "ValidationError": {
         "properties": {

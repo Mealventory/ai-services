@@ -52,6 +52,8 @@ The service exposes strongly typed Pydantic contracts declared in [`schemas/scan
 
 ## Automated pull request checks
 
+**Storage coaching API:** GET /foodkeeper/storage-tips?name=... returns up to two exact-alias matches from a versioned catalogue of recently reviewed, source-backed storage-quality tips. Unsupported or ambiguous names return an empty tip list. Each tip includes its suggested pantry, fridge, or freezer zone, source, review date, and any caveat. The guidance is educational and does not guarantee food safety.
+
 The [AI Services CI workflow](.github/workflows/ai-services-ci.yml) runs on
 pull requests, pushes to `main`, and manual dispatch. It has two required jobs:
 
